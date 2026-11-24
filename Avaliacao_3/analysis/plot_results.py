@@ -16,13 +16,13 @@ import matplotlib.pyplot as plt
 
 plt.style.use("seaborn-v0_8-whitegrid" if "seaborn-v0_8-whitegrid" in plt.style.available else "default")
 plt.rcParams.update({
-    "font.size": 11,
-    "axes.labelsize": 11.5,
-    "axes.titlesize": 12.2,
-    "xtick.labelsize": 10.2,
-    "ytick.labelsize": 10.5,
-    "legend.fontsize": 10,
-    "figure.titlesize": 13.2,
+    "font.size": 12,
+    "axes.labelsize": 12.2,
+    "axes.titlesize": 12.6,
+    "xtick.labelsize": 11.2,
+    "ytick.labelsize": 11.2,
+    "legend.fontsize": 11,
+    "figure.titlesize": 13.6,
     "figure.dpi": 300,
     "savefig.dpi": 300,
     "savefig.bbox": "tight",
@@ -37,13 +37,13 @@ def plot_bloco_a(summary_rows: list[dict], plots_dir: str, relatorio_dir: str):
     rows_a = {r["test_id"]: r for r in summary_rows if r["block"] == "Bloco A"}
     e01, e02, e03 = rows_a["E01"], rows_a["E02"], rows_a["E03"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.4, 5.2), gridspec_kw={"width_ratios": [1.15, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.8, 5.2), gridspec_kw={"width_ratios": [1.15, 1.0]})
 
     # --- Painel (a): Comparação Global E01 vs E02 vs E03 ---
     labels_all = [
-        "E01: TCP CUBIC\nLAN (1 ms, 0% perda)",
-        "E02: TCP CUBIC\nWAN (50 ms, 2% perda)",
-        "E03: TCP BBR\nWAN (50 ms, 2% perda)",
+        "E01: TCP CUBIC\n(LAN: 1 ms, 0%)",
+        "E02: TCP CUBIC\n(WAN: 50 ms, 2%)",
+        "E03: TCP BBR\n(WAN: 50 ms, 2%)",
     ]
     means_all = [e01["throughput_mean_mbps"], e02["throughput_mean_mbps"], e03["throughput_mean_mbps"]]
     stds_all = [e01["throughput_std_mbps"], e02["throughput_std_mbps"], e03["throughput_std_mbps"]]
@@ -62,14 +62,14 @@ def plot_bloco_a(summary_rows: list[dict], plots_dir: str, relatorio_dir: str):
     ax1.set_xticks(x1)
     ax1.set_xticklabels(labels_all, fontweight="bold")
     ax1.set_ylabel("Vazão Média (Mbps)", fontweight="bold")
-    ax1.set_title("(a) Capacidade Baseline LAN vs. Cenário WAN (E01–E03)", fontweight="bold")
+    ax1.set_title("(a) LAN Ideal vs. WAN Degradada (E01–E03)", fontweight="bold")
 
     for bar, m, s in zip(bars1, means_all, stds_all):
         ax1.annotate(
             f"{m:.1f} ± {s:.1f}\nMbps",
             xy=(bar.get_x() + bar.get_width() / 2, m + s),
             xytext=(0, 6), textcoords="offset points",
-            ha="center", va="bottom", fontsize=9.5, fontweight="bold",
+            ha="center", va="bottom", fontsize=10.5, fontweight="bold",
             bbox=dict(boxstyle="round,pad=0.2", facecolor="white", edgecolor="#dddddd", alpha=0.9)
         )
 
@@ -102,7 +102,7 @@ def plot_bloco_a(summary_rows: list[dict], plots_dir: str, relatorio_dir: str):
             f"{m:.2f} ± {s:.2f} Mbps\n(Total Retr: {retr})",
             xy=(bar.get_x() + bar.get_width() / 2, m + s),
             xytext=(0, 7), textcoords="offset points",
-            ha="center", va="bottom", fontsize=9.5, fontweight="bold",
+            ha="center", va="bottom", fontsize=10.5, fontweight="bold",
             bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor="#cccccc", alpha=0.95)
         )
 
@@ -112,13 +112,13 @@ def plot_bloco_a(summary_rows: list[dict], plots_dir: str, relatorio_dir: str):
             0.04, 0.88,
             f"Ganho BBR vs. CUBIC na WAN:\n{ratio:.1f}x maior vazão sustentada",
             transform=ax2.transAxes, ha="left", va="top",
-            fontsize=9.8, fontweight="bold",
+            fontsize=10.6, fontweight="bold",
             bbox=dict(boxstyle="round,pad=0.4", facecolor="#e8f8e8", edgecolor="#2ca02c", alpha=0.96)
         )
 
     fig.suptitle(
-        "Gráfico 1 (Bloco A): Vazão Média TCP CUBIC (LAN/WAN) vs. TCP BBR (WAN) — Barras de Erro: Desvio Padrão (N=5)",
-        fontweight="bold", y=1.02
+        "Bloco A: Vazão Média — TCP CUBIC vs. TCP BBR (N=5)",
+        fontweight="bold", y=1.01
     )
     plt.tight_layout()
 
@@ -138,12 +138,12 @@ def plot_bloco_b(summary_rows: list[dict], plots_dir: str, relatorio_dir: str):
     rows_b = {r["test_id"]: r for r in summary_rows if r["block"] == "Bloco B"}
     e04, e05, e06 = rows_b["E04"], rows_b["E05"], rows_b["E06"]
 
-    fig, ax = plt.subplots(figsize=(9.2, 5.3))
+    fig, ax = plt.subplots(figsize=(8.8, 4.9))
 
     labels = [
-        "E04: HTTPS (HTTP/2)\nsobre TCP + TLS 1.3\n[2 RTTs Handshake + 1 RTT Req]",
-        "E05: HTTP/3 Cold (1-RTT)\nHandshake QUIC Integrado\n[1 RTT Handshake + 1 RTT Req]",
-        "E06: HTTP/3 Warm / Resumed\nSession Resumption / 0-RTT\n[0 RTT Handshake + 1 RTT Req]",
+        "E04: HTTP/2\n(TCP + TLS 1.3)",
+        "E05: HTTP/3 Cold\n(QUIC 1-RTT)",
+        "E06: HTTP/3 Warm\n(QUIC 0-RTT)",
     ]
     means = [e04["ttfb_mean_ms"], e05["ttfb_mean_ms"], e06["ttfb_mean_ms"]]
     stds = [e04["ttfb_std_ms"], e05["ttfb_std_ms"], e06["ttfb_std_ms"]]
@@ -154,36 +154,35 @@ def plot_bloco_b(summary_rows: list[dict], plots_dir: str, relatorio_dir: str):
         x, means, width=0.46, yerr=stds, capsize=7,
         color=colors, edgecolor="black", linewidth=1.1, alpha=0.92, zorder=3,
         error_kw={"elinewidth": 1.8, "ecolor": "black", "capthick": 1.8, "zorder": 4},
-        label="TTFB Médio (ms) ± Desvio Padrão (s)"
+        label="TTFB Médio ± Desvio Padrão (s)"
     )
 
     # Linhas horizontais teóricas de múltiplos de RTT (RTT = 50 ms) atrás das barras
     ax.axhline(150, color="#b85c00", linestyle="--", linewidth=1.1, alpha=0.65, zorder=2,
-               label="Patamares Teóricos de RTT (50 ms, 100 ms, 150 ms)")
+               label="Patamares de RTT (50, 100, 150 ms)")
     ax.axhline(100, color="#15527c", linestyle="--", linewidth=1.1, alpha=0.65, zorder=2)
     ax.axhline(50, color="#1e701e", linestyle="--", linewidth=1.1, alpha=0.65, zorder=2)
 
-    # Rótulos limpos nas lacunas entre as barras para zero sobreposição
-    ax.text(0.50, 152.0, "3 RTTs = 150 ms (TCP + TLS + Req)", ha="center", va="bottom",
-            fontsize=8.8, color="#7a3d00", fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.18", facecolor="#fff8f0", edgecolor="none", alpha=0.88))
-    ax.text(1.50, 102.0, "2 RTTs = 100 ms (QUIC 1-RTT + Req)", ha="center", va="bottom",
-            fontsize=8.8, color="#0f3c5c", fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.18", facecolor="#f0f7ff", edgecolor="none", alpha=0.88))
-    ax.text(1.42, 52.0, "1 RTT = 50 ms (0-RTT / Sem Handshake)", ha="center", va="bottom",
-            fontsize=8.8, color="#145214", fontweight="bold",
-            bbox=dict(boxstyle="round,pad=0.18", facecolor="#f0fff0", edgecolor="none", alpha=0.88))
+    # Rótulos curtos nas lacunas entre as barras para zero sobreposição
+    ax.text(0.54, 152.0, "3 RTTs (150 ms)", ha="center", va="bottom",
+            fontsize=10.2, color="#7a3d00", fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.18", facecolor="#fff8f0", edgecolor="none", alpha=0.92))
+    ax.text(1.50, 102.0, "2 RTTs (100 ms)", ha="center", va="bottom",
+            fontsize=10.2, color="#0f3c5c", fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.18", facecolor="#f0f7ff", edgecolor="none", alpha=0.92))
+    ax.text(1.50, 52.0, "1 RTT (50 ms)", ha="center", va="bottom",
+            fontsize=10.2, color="#145214", fontweight="bold",
+            bbox=dict(boxstyle="round,pad=0.18", facecolor="#f0fff0", edgecolor="none", alpha=0.92))
 
     max_y = max(m + s for m, s in zip(means, stds))
     ax.set_ylim(0, max(max_y * 1.25, 205))
     ax.set_xlim(-0.5, 2.5)
     ax.set_xticks(x)
     ax.set_xticklabels(labels, fontweight="bold")
-    ax.set_ylabel("Time to First Byte — TTFB / time_starttransfer (ms)", fontweight="bold")
-    ax.set_xlabel("Modo de Estabelecimento de Conexão (Cenário 3 WAN: RTT = 50 ms, 0% Perda, Objeto 1 KB)", fontweight="bold")
+    ax.set_ylabel("TTFB Médio (ms)", fontweight="bold")
+    ax.set_xlabel("Modo de Conexão (WAN 50 ms, 0% Perda, 1 KB)", fontweight="bold")
     ax.set_title(
-        "Gráfico 2 (Bloco B): TTFB Médio — HTTP/2 vs. HTTP/3 Cold (1-RTT) vs. HTTP/3 Warm/Resumed (0-RTT)\n"
-        "Barras de Erro: Desvio Padrão Amostral (N=5)",
+        "Bloco B: TTFB Médio — HTTP/2 vs. HTTP/3 (1-RTT / 0-RTT, N=5)",
         fontweight="bold"
     )
 
@@ -192,7 +191,7 @@ def plot_bloco_b(summary_rows: list[dict], plots_dir: str, relatorio_dir: str):
             f"{m:.2f} ± {s:.2f} ms",
             xy=(bar.get_x() + bar.get_width() / 2, m + s),
             xytext=(0, 7), textcoords="offset points",
-            ha="center", va="bottom", fontsize=10, fontweight="bold",
+            ha="center", va="bottom", fontsize=11, fontweight="bold",
             bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor="#cccccc", alpha=0.95)
         )
 
