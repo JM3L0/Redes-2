@@ -37,7 +37,11 @@ brain/
 │
 ├── 06_relatorios_de_fases/                    # Diário de bordo detalhado fase a fase
 │   ├── README.md                              # Índice consolidado das fases registradas
-│   └── fase_01_analise_e_estruturacao.md      # Relatório da Fase 1 (Análise do Edital N3 e Construção do Cérebro)
+│   ├── fase_01_analise_e_estruturacao.md      # Relatório da Fase 1 (Edital N3 e Cérebro)
+│   ├── fase_02_e_03_infra_e_netem.md          # Relatório das Fases 2 e 3 (Docker, TLS, 1 KB e tc netem)
+│   ├── fase_04_automacao_e_coleta.md          # Relatório da Fase 4 (Orquestrador run_n3 e matriz E01–E06)
+│   ├── fase_05_e_06_analise_e_relatorio.md    # Relatório das Fases 5 e 6 (Estatística, gráficos e artigo SBRC)
+│   └── fase_07_video_e_submissao.md           # Relatório da Fase 7 (Roteiro do vídeo e empacotamento SIGAA)
 │
 └── video/                                     # Kit operacional para gravação do vídeo no OBS Studio
     ├── README.md                              # Instruções rápidas da pasta de vídeo
@@ -70,4 +74,8 @@ brain/
 
 ### 📑 6. Relatórios de Fases (Diário de Bordo)
 - [**`06_relatorios_de_fases/README.md`**](file:///c:/Users/jsous/Desktop/Redes%202/Avaliacao_3/brain/06_relatorios_de_fases/README.md): Índice geral do diário de bordo.
-- [**`06_relatorios_de_fases/fase_01_analise_e_estruturacao.md`**](file:///c:/Users/jsous/Desktop/Redes%202/Avaliacao_3/brain/06_relatorios_de_fases/fase_01_analise_e_estruturacao.md): Relatório detalhado da Fase 1 (Cérebro do Projeto).
+- [**`06_relatorios_de_fases/fase_01_analise_e_estruturacao.md`**](file:///c:/Users/jsous/Desktop/Redes%202/Avaliacao_3/brain/06_relatorios_de_fases/fase_01_analise_e_estruturacao.md): Fase 1 (Análise do edital e Cérebro do Projeto).
+- [**`06_relatorios_de_fases/fase_02_e_03_infra_e_netem.md`**](file:///c:/Users/jsous/Desktop/Redes%202/Avaliacao_3/brain/06_relatorios_de_fases/fase_02_e_03_infra_e_netem.md): Fases 2 e 3 (Infraestrutura Docker, certificados, payload 1 KB e `tc netem`).
+- [**`06_relatorios_de_fases/fase_04_automacao_e_coleta.md`**](file:///c:/Users/jsous/Desktop/Redes%202/Avaliacao_3/brain/06_relatorios_de_fases/fase_04_automacao_e_coleta.md): Fase 4 (Automação `run_n3` e coleta dos 6 testes).
+- [**`06_relatorios_de_fases/fase_05_e_06_analise_e_relatorio.md`**](file:///c:/Users/jsous/Desktop/Redes%202/Avaliacao_3/brain/06_relatorios_de_fases/fase_05_e_06_analise_e_relatorio.md): Fases 5 e 6 (Análise estatística, gráficos com barras de erro e artigo SBRC).
+- [**`06_relatorios_de_fases/fase_07_video_e_submissao.md`**](file:///c:/Users/jsous/Desktop/Redes%202/Avaliacao_3/brain/06_relatorios_de_fases/fase_07_video_e_submissao.md): Fase 7 (Roteiro do vídeo e pendências de submissão SIGAA).

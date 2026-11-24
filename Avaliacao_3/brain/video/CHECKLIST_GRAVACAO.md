@@ -33,5 +33,5 @@
 ## 3. Após a Gravação (Submissão SIGAA)
 - [ ] Verificar se o vídeo final tem duração **entre 15 e 25 minutos**.
 - [ ] Fazer upload no YouTube (**Público** ou **Não listado**) e testar o link em janela anônima.
-- [ ] Colar o link definitivo do YouTube na **1ª página** do `relatorio/sbc-template.tex` e recompilar o `relatorio/sbc-template.pdf` (garantindo entre **4 e 6 páginas**).
-- [ ] Gerar o arquivo compactado `TP3_Redes2_JoaoMarcosSousaRufinoLeal_MarcosWilliandeSousaeSilva.zip` contendo o código-fonte + relatório PDF com link do vídeo.
+- [ ] Colar o link definitivo do YouTube no lugar de `[ESPECIFICAR: inserir URL real do vídeo no YouTube]` na **linha 50** (`1ª página`) de `relatorio/sbc-template.tex` e recompilar `relatorio/sbc-template.pdf` (garantindo entre **4 e 6 páginas**).
+- [ ] Regerar o arquivo compactado `TP3_Redes2_JoaoMarcosSousaRufinoLeal_MarcosWilliandeSousaeSilva.zip` contendo o código-fonte + gráficos atualizados + relatório PDF final com o link do vídeo.

@@ -152,8 +152,8 @@ Clear-Host
   > *(Ação: Abrir o **Gráfico 2** [fig2_bloco_b_ttfb_handshake.png](../../data/plots/fig2_bloco_b_ttfb_handshake.png)).*  
   > *"E aqui no **Gráfico 2 (Bloco B)** — também com as barras de erro de desvio padrão amostral —, temos a comparação do TTFB médio para o objeto de 1 KB na WAN de 50 ms sem perda:  
   > No **E04 (HTTPS / HTTP/2 sobre TCP+TLS 1.3)**, o TTFB médio foi de **163,57 ± 2,73 ms** (3 RTTs = 150 ms de propagação + 13,57 ms de processamento).  
-  > No **E05 (HTTP/3 Cold 1-RTT)**, o TTFB médio caiu para **112,36 ± 0,99 ms** (2 RTTs = 100 ms de propagação + 12,36 ms de processamento), uma redução exata de **51,21 ms (1 RTT)**.  
-  > E no **E06 (HTTP/3 Warm / Session Resumption 0-RTT)**, o TTFB médio caiu para **61,46 ± 0,95 ms** (1 RTT = 50 ms de propagação + 11,46 ms de processamento), reduzindo mais **50,90 ms (1 RTT)** e totalizando **102,11 ms (2 RTTs ou 62,4%)** de economia em relação ao HTTP/2."*
+  > No **E05 (HTTP/3 Cold 1-RTT)**, o TTFB médio caiu para **112,36 ± 0,99 ms** (2 RTTs = 100 ms de propagação + 12,36 ms de processamento), uma redução de **51,21 ms (~1 RTT)**.  
+  > E no **E06 (HTTP/3 Warm / Session Resumption 0-RTT)**, o TTFB médio caiu para **61,46 ± 0,95 ms** (1 RTT = 50 ms de propagação + 11,46 ms de processamento), reduzindo mais **50,90 ms (~1 RTT)** e totalizando **102,11 ms (~2 RTTs ou 62,4%)** de economia em relação ao HTTP/2."*
 
 ---
 
