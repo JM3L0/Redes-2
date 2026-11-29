@@ -10,16 +10,23 @@
 
 ## 🛠️ PASSO 0: Preparação Rápida ANTES de Gravar (2 min antes no OBS)
 
-Abra o **PowerShell** na pasta raiz do projeto (`c:\Users\jsous\Desktop\Redes 2\Avaliacao_3`) e rode este bloco **antes** de começar a gravar:
+Abra o **PowerShell** e rode este bloco **antes** de apertar "Iniciar Gravação" no OBS (ele entra na pasta certa, protege `data/`, sobe os 3 contêineres, instala `tc`/`iperf3`/`curl-http3`, carrega `tcp_bbr` e aquece o Caddy):
 
 ```powershell
-# 1. Sobe os contêineres Docker da N3 em segundo plano
-docker compose up -d
+# 1. Garante que o terminal está dentro da pasta Avaliacao_3
+cd "C:\Users\jsous\Desktop\Redes 2\Avaliacao_3"
 
 # 2. Cria backup dos dados oficiais (N=5) para proteger o dataset do relatório
 if (Test-Path "data") { Copy-Item -Path "data" -Destination "data_backup_n3" -Recurse -Force }
 
-# 3. Limpa o terminal para começar a gravação com a tela limpa
+# 3. Sobe os 3 contêineres e prepara tc (iproute2), iperf3, tcp_bbr e curl HTTP/3
+python -c "import run_n3; run_n3.prepare_environment()"
+
+# 4. Aquece o servidor Caddy (evita atraso de leitura de certificado na 1ª requisição ao vivo)
+docker exec client_bench curl -k --http3-only -s -o /dev/null https://172.20.0.30/1KB.bin
+
+# 5. Confere que os 3 contêineres estão "Up" e limpa a tela para gravar
+docker ps --format "table {{.Names}}\t{{.Status}}"
 Clear-Host
 ```
 
@@ -99,42 +106,55 @@ Clear-Host
 ---
 
 ### ⚡ Bloco 4: Demonstração Ao Vivo no Terminal [09:00 - 12:30]
-* **Na tela:** Terminal PowerShell aberto ao lado do VS Code.
+* **Na tela:** Terminal PowerShell aberto dentro de `C:\Users\jsous\Desktop\Redes 2\Avaliacao_3`, ao lado do VS Code *(todos os comandos abaixo foram testados no PowerShell 5.1)*.
 
-* **Fala — João Marcos (09:00 - 10:45):**
-  > *"Vou demonstrar agora ao vivo no terminal o comportamento real dos dois blocos! Primeiro, aplico o Cenário 2 (WAN: 50 ms de RTT e 2% de perda) e comparo o **TCP CUBIC (E02)** contra o **TCP BBR (E03)**:"*
+* **Fala — João Marcos (09:00 - 10:45) — Bloco A (TCP CUBIC vs. TCP BBR na WAN degradada):**
+  > *"Vou demonstrar agora ao vivo no terminal o comportamento real dos dois blocos. Primeiro, vamos testar o Bloco A comparando **TCP CUBIC (E02)** contra **TCP BBR (E03)** em uma WAN degradada:"*
+
+  **Comando 1 — Aplicar o Cenário 2 (`wan_loss`):**
   ```powershell
-  # Aplicando Cenário 2 (WAN: 50ms RTT, 2% perda)
   python scripts/setup_netem.py wan_loss
+  ```
+  > **O que falar ao rodar:** *"Esse script chama o `tc netem` dentro dos contêineres, limpa qualquer regra anterior e configura um atraso unidirecional de 25 ms em cada sentido — formando 50 ms de RTT total — junto com 2% de perda estocástica de pacotes."*
 
-  # Demonstração E02: TCP CUBIC sob 50ms RTT e 2% perda
+  **Comando 2 — Executar E02 (`TCP CUBIC` por 5 s):**
+  ```powershell
   docker exec client_bench iperf3 -c 172.20.0.10 -t 5 -C cubic
+  ```
+  > **O que falar ao rodar:** *"Aqui eu executo o `iperf3` de dentro do `client_bench` apontando para o servidor `172.20.0.10` (`-c`), por 5 segundos (`-t 5`) para a demonstração ser rápida, forçando o controle de congestionamento **CUBIC** com `-C cubic`. Reparem na coluna `Cwnd` presa na casa de 15 a 20 KB e na vazão caindo para cerca de 2 a 4 Mbps, porque cada perda aleatória de 2% faz o CUBIC contrair sua janela."*
 
-  # Demonstração E03: TCP BBR sob os mesmos 50ms RTT e 2% perda
+  **Comando 3 — Executar E03 (`TCP BBR` por 5 s no mesmo canal):**
+  ```powershell
   docker exec client_bench iperf3 -c 172.20.0.10 -t 5 -C bbr
   ```
-  > *"Vejam no terminal a diferença dramática: sob exatamente o mesmo canal com 50 ms de RTT e 2% de perda estocástica, o **TCP CUBIC** fica preso em torno de 2 a 4 Mbps porque sua janela `cwnd` colapsa a cada pacote descartado. Mudando apenas para `-C bbr`, o **TCP BBR** sustenta cerca de 300 Mbps — mais de 100 vezes a vazão do CUBIC — porque mantém a janela dimensionada pelo BDP estimado!"*
+  > **O que falar ao rodar:** *"Agora rodo exatamente o mesmo comando no mesmo canal de 50 ms e 2% de perda, trocando apenas `-C cubic` por `-C bbr`. Vejam a diferença imediata: a janela `Cwnd` sobe para a casa de megabytes e a vazão chega perto de 250 a 300 Mbps — cerca de 100 vezes acima do CUBIC — porque o BBR estima a banda de gargalo e o RTT mínimo em vez de tratar descartes isolados como congestionamento."*
 
-* **Fala — Marcos Willian (10:45 - 12:30):**
-  > *"Agora vamos demonstrar ao vivo o **Bloco B**: aplicamos o Cenário 3 (WAN: 50 ms de RTT e 0% de perda) e comparamos o TTFB (`time_starttransfer`) para o objeto de 1 KB entre o HTTP/2 (E04), o HTTP/3 Cold 1-RTT (E05) e o HTTP/3 Warm/Resumed 0-RTT (E06):"*
+* **Fala — Marcos Willian (10:45 - 12:30) — Bloco B (HTTP/2 vs. HTTP/3 Cold 1-RTT e Warm 0-RTT):**
+  > *"Agora passo para a demonstração ao vivo do **Bloco B**, isolando o custo de handshake na transferência do objeto de 1 KB:"*
+
+  **Comando 4 — Aplicar o Cenário 3 (`wan_noloss`):**
   ```powershell
-  # Aplicando Cenário 3 (WAN sem perda: 50ms RTT, 0% perda)
   python scripts/setup_netem.py wan_noloss
+  ```
+  > **O que falar ao rodar:** *"Aqui eu limpo as regras de perda e aplico o Cenário 3: 25 ms de atraso unidirecional (50 ms de RTT total) com 0% de perda, justamente para isolar apenas o tempo gasto nos handshakes sem interferência de retransmissões."*
 
-  # E04: HTTPS (HTTP/2 sobre TCP + TLS 1.3) -> ~3 RTTs (~163 ms)
-  docker exec client_bench curl -k --http2 -o /dev/null -s -w "E04 HTTP/2 TTFB: %{time_starttransfer}s`n" https://172.20.0.30/1KB.bin
+  **Comando 5 — Executar E04 (`HTTPS / HTTP/2` sobre TCP + TLS 1.3):**
+  ```powershell
+  docker exec client_bench curl -k --http2 -o /dev/null -s -w 'E04 HTTP/2 TTFB: %{time_starttransfer}s\n' https://172.20.0.30/1KB.bin
+  ```
+  > **O que falar ao rodar:** *"Nesse comando do `curl`, o `-k` aceita nosso certificado local TLS 1.3, o `--http2` força HTTP/2 sobre TCP+TLS, `-o /dev/null` descarta o arquivo baixado, `-s` silencia a barra de progresso e `-w` imprime exatamente o `time_starttransfer`, que é o TTFB. O resultado fica em torno de **0,160 s (~160 ms)**, correspondente a **3 RTTs** de 50 ms (TCP + TLS 1.3 + requisição HTTP) somados ao processamento."*
 
-  # E05 (1ª req HTTP/3 Cold -> ~2 RTTs ~112 ms) vs E06 (2ª req HTTP/3 Warm/Resumption -> ~1 RTT ~61 ms)
-  docker exec client_bench curl -k --http3-only -s -w "Req HTTP/3 TTFB: %{time_starttransfer}s`n" -o /dev/null https://172.20.0.30/1KB.bin -o /dev/null https://172.20.0.30/1KB.bin
+  **Comando 6 — Executar E05 (`HTTP/3 Cold 1-RTT`) e E06 (`HTTP/3 Warm / 0-RTT`) em sequência:**
+  ```powershell
+  docker exec client_bench curl -k --http3-only -s -w 'Req HTTP/3 TTFB: %{time_starttransfer}s\n' -o /dev/null https://172.20.0.30/1KB.bin -o /dev/null https://172.20.0.30/1KB.bin
+  ```
+  > **O que falar ao rodar:** *"Agora usamos `--http3-only` para forçar QUIC sobre UDP e passamos a URL `1KB.bin` duas vezes na mesma chamada do `curl`, conforme sugerido no edital. A primeira linha mostra o **E05 (HTTP/3 Cold 1-RTT)**, em torno de **0,111 s (~111 ms, 2 RTTs)** — já economizando 1 RTT porque o QUIC une transporte e TLS 1.3. A segunda linha mostra o **E06 (HTTP/3 Warm / retomada de sessão)**, em torno de **0,061 s (~61 ms, 1 RTT)** — eliminando completamente a espera de handshake."*
 
-  # Limpando as interfaces tc netem
+  **Comando 7 — Limpar as regras `tc netem` ao final da demonstração:**
+  ```powershell
   python scripts/setup_netem.py clean
   ```
-  > *"Olhem que resultado preciso no terminal:  
-  > No **E04 (HTTP/2)**, o TTFB deu cerca de **0.163s (~163 ms)**, correspondente a 3 RTTs de 50 ms mais o processamento.  
-  > Na primeira requisição **HTTP/3 Cold (E05)**, o TTFB caiu para **0.112s (~112 ms)** — economizando exatos 50 ms (1 RTT) graças ao handshake integrado do QUIC.  
-  > E na segunda requisição sequencial **HTTP/3 Warm/Resumption (E06)**, o TTFB caiu para **0.061s (~61 ms)** — apenas 1 RTT, eliminando totalmente a espera do handshake!  
-  > E aqui em [data/raw/results.csv](../../data/raw/results.csv) e [data/raw/results.json](../../data/raw/results.json) estão todas as 30 amostras oficiais coletadas."*
+  > **O que falar ao rodar:** *"Por fim, executamos `setup_netem.py clean`, que roda `tc qdisc del dev eth0 root` em todos os contêineres para restaurar a rede limpa. E aqui em [data/raw/results.csv](../../data/raw/results.csv) e [data/raw/results.json](../../data/raw/results.json) estão gravadas todas as 30 amostras oficiais coletadas na bateria completa ($N=5$)."*
 
 ---
 

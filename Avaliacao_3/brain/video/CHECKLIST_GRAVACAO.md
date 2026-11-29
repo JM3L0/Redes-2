@@ -7,7 +7,7 @@
 ---
 
 ## 1. Antes de Iniciar a Gravação no OBS Studio
-- [ ] Docker Desktop aberto e rodando (`docker compose up -d` executado na pasta `Avaliacao_3`).
+- [ ] Docker Desktop aberto e ambiente preparado na pasta `Avaliacao_3` (`python -c "import run_n3; run_n3.prepare_environment()"` — sobe os 3 contêineres e prepara `tc`, `iperf3`, `tcp_bbr` e `curl` HTTP/3).
 - [ ] Backup da pasta `data/` criado (`data_backup_n3`).
 - [ ] Abas do VS Code abertas com:
   - [ ] [`relatorio/sbc-template.pdf`](../../relatorio/sbc-template.pdf)
