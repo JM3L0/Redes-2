@@ -10,16 +10,23 @@
 
 ## 🛠️ PASSO 0: Preparação Rápida ANTES de Gravar (2 min antes no OBS)
 
-Abra o **PowerShell** na pasta raiz do projeto (`c:\Users\jsous\Desktop\Redes 2\Avaliacao_3`) e rode este bloco **antes** de começar a gravar:
+Abra o **PowerShell** e rode este bloco **antes** de apertar "Iniciar Gravação" no OBS (ele entra na pasta certa, protege `data/`, sobe os 3 contêineres, instala `tc`/`iperf3`/`curl-http3`, carrega `tcp_bbr` e aquece o Caddy):
 
 ```powershell
-# 1. Sobe os contêineres Docker da N3 em segundo plano
-docker compose up -d
+# 1. Garante que o terminal está dentro da pasta Avaliacao_3
+cd "C:\Users\jsous\Desktop\Redes 2\Avaliacao_3"
 
 # 2. Cria backup dos dados oficiais (N=5) para proteger o dataset do relatório
 if (Test-Path "data") { Copy-Item -Path "data" -Destination "data_backup_n3" -Recurse -Force }
 
-# 3. Limpa o terminal para começar a gravação com a tela limpa
+# 3. Sobe os 3 contêineres e prepara tc (iproute2), iperf3, tcp_bbr e curl HTTP/3
+python -c "import run_n3; run_n3.prepare_environment()"
+
+# 4. Aquece o servidor Caddy (evita atraso de leitura de certificado na 1ª requisição ao vivo)
+docker exec client_bench curl -k --http3-only -s -o /dev/null https://172.20.0.30/1KB.bin
+
+# 5. Confere que os 3 contêineres estão "Up" e limpa a tela para gravar
+docker ps --format "table {{.Names}}\t{{.Status}}"
 Clear-Host
 ```
 
@@ -46,17 +53,17 @@ Clear-Host
 * **Clique para abrir na tela:** 📄 [sbc-template.pdf](../../relatorio/sbc-template.pdf) *(Página 1 e depois rolar até a Seção 2 na Página 2)* e [README.md](../../README.md).
 
 * **Fala — João Marcos (00:00 - 01:30):**
-  > *"Olá, professor! Tudo bem? Esta é a apresentação do nosso Trabalho Prático referente à Terceira Avaliação (N3) da disciplina de Redes de Computadores II, da UFPI — Campus de Picos.  
-  > Eu sou o **João Marcos**, e desenvolvi este projeto em dupla com o **Marcos Willian**.  
-  > Nesta terceira avaliação, nós demos continuidade direta à bancada experimental com contêineres Docker e emulação de canal via Linux Traffic Control (`tc netem`), agora focando na análise empírica de dois mecanismos avançados da camada de transporte moderna:  
-  > No **Bloco A**, nós confrontamos dois paradigmas opostos de controle de congestionamento no TCP usando fluxos contínuos de 15 segundos no `iperf3`: o **TCP CUBIC**, que é baseado em perda de pacotes, contra o **TCP BBR**, desenvolvido pelo Google, que é baseado em modelo do Produto Largura de Banda-Atraso (BDP).  
-  > E no **Bloco B**, nós isolamos a latência pura de estabelecimento de conexão e retomada de sessão usando o `curl` para transferir um objeto pequeno de 1 KB, comparando o **HTTPS com HTTP/2 sobre TCP+TLS 1.3**, o **HTTP/3 em conexão fria (Cold 1-RTT)** e o **HTTP/3 com retomada de sessão (Warm / 0-RTT)**."*
+  > *"Olá, professor, tudo bem? Essa é a apresentação do nosso trabalho prático da Terceira Avaliação de Redes de Computadores II, da UFPI, campus de Picos.  
+  > Eu sou o **João Marcos**, e fiz esse projeto em dupla com o **Marcos Willian**.  
+  > Nesse trabalho, a gente continuou usando a bancada em Docker com emulação de rede no Linux, agora para comparar na prática dois mecanismos importantes da camada de transporte.  
+  > No **Bloco A**, a gente compara duas formas bem diferentes de controlar congestionamento no TCP, usando testes de quinze segundos no `iperf3`: o **CUBIC**, que reage a perdas de pacotes, contra o **BBR**, do Google, que trabalha em cima de um modelo da capacidade real do enlace.  
+  > Já no **Bloco B**, a gente mede o tempo até o primeiro byte chegar — o TTFB — baixando um arquivo pequeno de um kilobyte. A ideia é comparar o **HTTP/2** tradicional com o **HTTP/3** em duas situações: na primeira conexão, feita do zero, e numa segunda requisição reaproveitando a sessão."*
 
 * **Fala — Marcos Willian (01:30 - 03:00):**
   > *(Ação: Rolar o [sbc-template.pdf](../../relatorio/sbc-template.pdf) até a Seção 2 de Fundamentação Teórica nas páginas 2 e 3).*  
-  > *"Como destacamos na fundamentação teórica do relatório baseada na 6ª edição do livro do Tanenbaum, esses dois blocos respondem a duas grandes questões práticas da engenharia de redes:  
-  > A primeira questão — tratada nas **Seções 6.5.11 e 6.6.2 do Tanenbaum** — é: por que conexões TCP tradicionais perdem quase toda a sua velocidade em enlaces de longa distância quando existe uma pequena taxa de perda aleatória, como 2%? Isso acontece porque o **TCP CUBIC** interpreta qualquer pacote descartado como fila cheia no roteador e reduz sua janela de congestionamento (`cwnd`) multiplicativamente em 30% a cada perda. Já o **BBR** estima continuamente a banda real do gargalo ($BtlBw$) e o RTT mínimo ($RTprop$), mantendo o envio no ponto ótimo do BDP sem colapsar diante de perdas estocásticas.  
-  > E a segunda questão — tratada na **Seção 6.6.1 do Tanenbaum** — é o custo dos RTTs de handshake: enquanto o HTTP/2 precisa primeiro abrir o TCP em 1 RTT e depois negociar o TLS 1.3 em mais 1 RTT antes de pedir o arquivo (totalizando 3 RTTs até o primeiro byte), o protocolo QUIC integra transporte e criptografia em apenas 1 RTT na primeira conexão (2 RTTs até o primeiro byte) e permite enviar a requisição já no primeiro pacote (0-RTT) nas conexões seguintes (apenas 1 RTT até o primeiro byte)."*
+  > *"Como a gente detalha aqui na fundamentação teórica, baseada na sexta edição do livro do Tanenbaum, os dois blocos respondem a duas perguntas bem práticas de redes.  
+  > A primeira — das **Seções 6.5.11 e 6.6.2 do Tanenbaum** — é por que o TCP tradicional perde quase toda a velocidade numa rede de longa distância quando aparece uma pequena perda aleatória de pacotes, de dois por cento. O motivo é que o **CUBIC** trata qualquer descarte como congestionamento de fila e corta a janela de envio em trinta por cento toda vez que perde um pacote. Já o **BBR** mede continuamente a banda disponível e o menor tempo de ida e volta, mantendo o envio ajustado ao enlace sem derrubar a velocidade por causa de perdas isoladas.  
+  > A segunda pergunta — da **Seção 6.6.1 do Tanenbaum** — é o peso dos handshakes na latência. No **HTTP/2**, antes de pedir o arquivo, o cliente precisa esperar uma ida e volta para abrir o TCP e mais uma para negociar a criptografia TLS — fechando três tempos de ida e volta até receber o primeiro byte. O **QUIC**, que é a base do **HTTP/3**, junta transporte e criptografia numa única viagem na primeira conexão, caindo para duas idas e voltas. E quando reaproveita a sessão, pula o handshake e entrega o primeiro byte em apenas uma ida e volta."*
 
 ---
 
@@ -65,18 +72,18 @@ Clear-Host
 
 * **Fala — Marcos Willian (03:00 - 04:30):**
   > *(Ação: Mostrar [docker-compose.yml](../../docker-compose.yml) e [Caddyfile](../../docker/Caddyfile)).*  
-  > *"Seguindo a especificação da Seção 2 do edital, nós estruturamos o [docker-compose.yml](../../docker-compose.yml) sobre a rede bridge isolada `net_bench` na sub-rede `172.20.0.0/16` com três contêineres:  
-  > O primeiro é o `server_tcp_cc`, no IP `172.20.0.10`, rodando a imagem `networkstatic/iperf3` em modo servidor (`-s`), dedicado aos testes de vazão e retransmissões do Bloco A.  
-  > O segundo é o `server_http3_quic`, no IP `172.20.0.30`, rodando o `caddy:2.7-alpine` com os certificados TLS 1.3 montados em `/etc/caddy/certs` e o diretório `/usr/share/caddy` servindo o arquivo estático de 1 KB (`1KB.bin`). Aqui no [Caddyfile](../../docker/Caddyfile), nós habilitamos tanto o HTTP/2 sobre TCP quanto o HTTP/3 sobre QUIC/UDP na porta 443.  
-  > E o terceiro é o contêiner cliente `client_bench`, no IP `172.20.0.50`, de onde disparamos as chamadas padronizadas do `iperf3` e do `curl` com suporte nativo a `--http3`.  
-  > Todos os contêineres possuem a permissão obrigatória `cap_add: NET_ADMIN`, permitindo que o Linux Traffic Control injete regras nas interfaces virtuais `eth0`."*
+  > *"Seguindo o edital, a gente montou tudo no [docker-compose.yml](../../docker-compose.yml) com uma rede isolada e apenas três contêineres, cada um com seu IP fixo, como dá para ver aqui na tela.  
+  > O primeiro é o servidor do **iperf3**, que fica escutando para os testes de vazão e retransmissões do Bloco A.  
+  > O segundo é o servidor **Caddy**, já configurado com certificado TLS local e servindo aquele arquivo fixo de um kilobyte. Aqui no [Caddyfile](../../docker/Caddyfile), ele responde tanto em HTTP/2 quanto em HTTP/3 na porta 443.  
+  > E o terceiro é o contêiner **cliente**, de onde rodamos o `iperf3` e o `curl` com suporte a HTTP/3.  
+  > Todos eles têm permissão de administração de rede habilitada no Docker, justamente para o Linux conseguir aplicar as regras de atraso e perda direto na placa de rede virtual de cada contêiner."*
 
 * **Fala — João Marcos (04:30 - 06:00):**
-  > *(Ação: Mostrar [setup_netem.py](../../scripts/setup_netem.py) / [setup_netem.sh](../../scripts/setup_netem.sh)).*  
-  > *"Aqui no módulo de emulação de rede ([setup_netem.py](../../scripts/setup_netem.py)), nós implementamos os três cenários definidos na Seção 3 do edital, lembrando que o atraso unidirecional aplicado na interface corresponde à metade do RTT total desejado:  
-  > O **Cenário 1 (LAN — Canal Ideal)** aplica `netem delay 0.5ms` sem perda, produzindo um RTT total de **1 milissegundo e 0% de perda**, usado no teste E01 para medir a capacidade máxima do TCP CUBIC.  
-  > O **Cenário 2 (WAN — Canal Degradado)** aplica `netem delay 25ms loss 2%`, resultando em um RTT total de **50 milissegundos com 2% de perda estocástica de pacotes**, usado nos testes E02 e E03 para confrontar o TCP CUBIC contra o TCP BBR.  
-  > E o **Cenário 3 (WAN sem Perda)** aplica `netem delay 25ms` com **0% de perda**, gerando um RTT puro de **50 milissegundos**, usado no Bloco B (testes E04, E05 e E06) para isolar perfeitamente o custo dos RTTs de handshake sem interferência de descartes aleatórios. Ao final de cada etapa, o script executa `tc qdisc del dev eth0 root` para limpar as interfaces."*
+  > *(Ação: Mostrar [setup_netem.py](../../scripts/setup_netem.py)).*  
+  > *"Aqui no [setup_netem.py](../../scripts/setup_netem.py), a gente automatizou os três cenários de rede do trabalho. Um detalhe importante é que o atraso aplicado na saída da interface vale para um sentido só, então para simular o tempo total de ida e volta a gente configura metade em cada ponta.  
+  > No **Cenário 1**, de rede local ideal, colocamos meio milissegundo por sentido — dando um milissegundo de ida e volta e zero por cento de perda. Ele serve de referência de velocidade máxima pro CUBIC.  
+  > No **Cenário 2**, de longa distância degradada, colocamos vinte e cinco milissegundos por sentido — dando cinquenta milissegundos de ida e volta — com dois por cento de perda aleatória. É aqui que colocamos CUBIC e BBR frente a frente.  
+  > E no **Cenário 3**, mantemos os cinquenta milissegundos de ida e volta, mas sem perda nenhuma, só para medir o custo puro dos handshakes no Bloco B. E ao final de cada teste, o script sempre limpa as regras das interfaces."*
 
 ---
 
@@ -85,56 +92,69 @@ Clear-Host
 
 * **Fala — João Marcos (06:00 - 07:30):**
   > *(Ação: Percorrer o código de [run_n3.py](../../run_n3.py)).*  
-  > *"Para atender ao requisito de automação completa, nós desenvolvemos o orquestrador [run_n3.py](../../run_n3.py) (e os wrappers [run_n3.sh](../../run_n3.sh) e [run_n3.ps1](../../run_n3.ps1)).  
-  > Quando executado, ele gera os certificados TLS 1.3 com SANs válidos ([generate_certs.py](../../scripts/generate_certs.py)) e o objeto determinístico de 1 KB ([generate_payloads.py](../../scripts/generate_payloads.py)), sobe os contêineres, garante que os módulos `tcp_cubic` e `tcp_bbr` estão carregados no kernel Linux e executa a matriz de **6 testes essenciais (E01 a E06)** com as **5 repetições independentes por teste**.  
-  > No **Bloco A**, antes de cada repetição de 15 segundos de E01, E02 e E03, o script limpa o cache de rota TCP (`ip route flush cache`) para evitar vício de `ssthresh` entre rodadas, executa `iperf3 -c 172.20.0.10 -t 15 -C cubic -J` (ou `-C bbr -J`), faz o parse do JSON e extrai a **vazão média em Mbps** e o **contador de retransmissões**."*
+  > *"Para rodar tudo sem trabalho manual, a gente criou o orquestrador [run_n3.py](../../run_n3.py), com atalhos para Linux e Windows.  
+  > Quando executamos o script, ele primeiro prepara todo o ambiente: gera o certificado TLS e o arquivo de um kilobyte, sobe os contêineres, ativa o módulo do BBR no kernel e garante que as ferramentas de teste estão prontas no cliente.  
+  > Depois ele roda os seis testes do edital, repetindo cada um cinco vezes para termos média e desvio-padrão confiáveis.  
+  > Nos testes do **Bloco A**, antes de cada rodada de quinze segundos, o script limpa o cache de rota do TCP para uma execução não interferir na próxima, roda o `iperf3` primeiro com CUBIC e depois com BBR, e já salva automaticamente a vazão e o número de retransmissões."*
 
 * **Fala — Marcos Willian (07:30 - 09:00):**
   > *(Ação: Mostrar a função `run_curl_block_b` em [run_n3.py](../../run_n3.py) e depois [process_data.py](../../analysis/process_data.py) e [plot_results.py](../../analysis/plot_results.py)).*  
-  > *"Na segunda metade do [run_n3.py](../../run_n3.py), nós executamos o **Bloco B** sob o Cenário 3 (WAN de 50 ms sem perda), medindo o `%{time_starttransfer}` (TTFB) no `curl` para o arquivo de 1 KB:  
-  > No **E04**, o script mede o HTTPS com HTTP/2 sobre TCP+TLS 1.3.  
-  > E nos testes **E05 (HTTP/3 Cold 1-RTT)** e **E06 (HTTP/3 Warm / Resumption)**, seguindo exatamente a dica da página 7 do edital, o script realiza requisições sequenciais na mesma chamada do `curl --http3-only`: a primeira requisição parte do zero e mede o handshake 1-RTT do QUIC (E05), enquanto a segunda requisição reaproveita a sessão estabelecida (0-RTT de espera de handshake), medindo o E06.  
-  > Terminadas as 30 amostras, o script exporta `data/raw/results.csv` e `results.json`, limpa o `tc netem` e aciona [process_data.py](../../analysis/process_data.py) e [plot_results.py](../../analysis/plot_results.py) para gerar a Tabela Resumo e os 2 gráficos com barras de erro."*
+  > *"Na segunda parte do [run_n3.py](../../run_n3.py), ele muda a rede para o Cenário 3, sem perda, e faz os testes do **Bloco B** usando o `curl` para medir o tempo até o primeiro byte do arquivo de um kilobyte.  
+  > Primeiro ele mede o **HTTP/2** tradicional. Depois, seguindo a própria dica do edital, ele dispara duas requisições seguidas em **HTTP/3** no mesmo comando: a primeira abre a conexão do zero e mede o handshake de uma viagem do QUIC; a segunda aproveita a sessão já aberta e mede o ganho sem esperar handshake.  
+  > Quando termina as trinta coletas, o script salva todos os dados brutos em CSV e JSON, limpa a emulação de rede e chama o [process_data.py](../../analysis/process_data.py) e o [plot_results.py](../../analysis/plot_results.py) para montar a tabela resumo e os dois gráficos com barras de erro."*
 
 ---
 
 ### ⚡ Bloco 4: Demonstração Ao Vivo no Terminal [09:00 - 12:30]
-* **Na tela:** Terminal PowerShell aberto ao lado do VS Code.
+* **Na tela:** Terminal PowerShell aberto dentro de `C:\Users\jsous\Desktop\Redes 2\Avaliacao_3`, ao lado do VS Code *(todos os comandos abaixo foram testados no PowerShell 5.1)*.
 
-* **Fala — João Marcos (09:00 - 10:45):**
-  > *"Vou demonstrar agora ao vivo no terminal o comportamento real dos dois blocos! Primeiro, aplico o Cenário 2 (WAN: 50 ms de RTT e 2% de perda) e comparo o **TCP CUBIC (E02)** contra o **TCP BBR (E03)**:"*
+* **Fala — João Marcos (09:00 - 10:45) — Bloco A (CUBIC vs. BBR na WAN degradada):**
+  > *"Agora vou mostrar tudo funcionando ao vivo aqui no terminal, começando pelo Bloco A, comparando CUBIC e BBR numa rede com atraso e perda:"*
+
+  **Comando 1 — Aplicar o Cenário 2 (`wan_loss`):**
   ```powershell
-  # Aplicando Cenário 2 (WAN: 50ms RTT, 2% perda)
   python scripts/setup_netem.py wan_loss
+  ```
+  > **O que falar ao rodar:** *"Primeiro eu aplico o cenário de rede degradada: cinquenta milissegundos de ida e volta e dois por cento de perda de pacotes nos contêineres."*
 
-  # Demonstração E02: TCP CUBIC sob 50ms RTT e 2% perda
+  **Comando 2 — Executar E02 (`TCP CUBIC` por 5 s):**
+  ```powershell
   docker exec client_bench iperf3 -c 172.20.0.10 -t 5 -C cubic
+  ```
+  > **O que falar ao rodar:** *"Agora eu disparo um teste rápido de cinco segundos do cliente até o servidor usando o algoritmo **CUBIC**. Olhem na tela como a janela de congestionamento fica travada bem baixa e a velocidade cai para cerca de dois a quatro megabits por segundo, porque toda perda faz o CUBIC frear o envio."*
 
-  # Demonstração E03: TCP BBR sob os mesmos 50ms RTT e 2% perda
+  **Comando 3 — Executar E03 (`TCP BBR` por 5 s no mesmo canal):**
+  ```powershell
   docker exec client_bench iperf3 -c 172.20.0.10 -t 5 -C bbr
   ```
-  > *"Vejam no terminal a diferença dramática: sob exatamente o mesmo canal com 50 ms de RTT e 2% de perda estocástica, o **TCP CUBIC** fica preso em torno de 2 a 4 Mbps porque sua janela `cwnd` colapsa a cada pacote descartado. Mudando apenas para `-C bbr`, o **TCP BBR** sustenta cerca de 300 Mbps — mais de 100 vezes a vazão do CUBIC — porque mantém a janela dimensionada pelo BDP estimado!"*
+  > **O que falar ao rodar:** *"Agora rodo exatamente o mesmo teste, na mesma rede, só trocando o algoritmo para **BBR**. Olhem o salto imediato: a janela sobe para a casa de megabytes e a vazão passa fácil de duzentos e cinquenta megabits por segundo — cerca de cem vezes mais que o CUBIC — porque o BBR não reduz a janela por causa de perdas isoladas."*
 
-* **Fala — Marcos Willian (10:45 - 12:30):**
-  > *"Agora vamos demonstrar ao vivo o **Bloco B**: aplicamos o Cenário 3 (WAN: 50 ms de RTT e 0% de perda) e comparamos o TTFB (`time_starttransfer`) para o objeto de 1 KB entre o HTTP/2 (E04), o HTTP/3 Cold 1-RTT (E05) e o HTTP/3 Warm/Resumed 0-RTT (E06):"*
+* **Fala — Marcos Willian (10:45 - 12:30) — Bloco B (HTTP/2 vs. HTTP/3 Cold e Warm):**
+  > *"Agora vamos testar o **Bloco B** ao vivo, vendo a diferença de latência nos handshakes:"*
+
+  **Comando 4 — Aplicar o Cenário 3 (`wan_noloss`):**
   ```powershell
-  # Aplicando Cenário 3 (WAN sem perda: 50ms RTT, 0% perda)
   python scripts/setup_netem.py wan_noloss
+  ```
+  > **O que falar ao rodar:** *"Aqui eu tiro a perda de pacotes e deixo só os cinquenta milissegundos de ida e volta, para isolar o tempo puro dos handshakes."*
 
-  # E04: HTTPS (HTTP/2 sobre TCP + TLS 1.3) -> ~3 RTTs (~163 ms)
-  docker exec client_bench curl -k --http2 -o /dev/null -s -w "E04 HTTP/2 TTFB: %{time_starttransfer}s`n" https://172.20.0.30/1KB.bin
+  **Comando 5 — Executar E04 (`HTTPS / HTTP/2`):**
+  ```powershell
+  docker exec client_bench curl -k --http2 -o /dev/null -s -w 'E04 HTTP/2 TTFB: %{time_starttransfer}s\n' https://172.20.0.30/1KB.bin
+  ```
+  > **O que falar ao rodar:** *"Esse comando baixa o arquivo de um kilobyte em **HTTP/2** aceitando nosso certificado local e mostra só o tempo até o primeiro byte. Como dá para ver, fica em torno de cento e sessenta milissegundos — exatamente os três tempos de ida e volta mais um pouco de processamento."*
 
-  # E05 (1ª req HTTP/3 Cold -> ~2 RTTs ~112 ms) vs E06 (2ª req HTTP/3 Warm/Resumption -> ~1 RTT ~61 ms)
-  docker exec client_bench curl -k --http3-only -s -w "Req HTTP/3 TTFB: %{time_starttransfer}s`n" -o /dev/null https://172.20.0.30/1KB.bin -o /dev/null https://172.20.0.30/1KB.bin
+  **Comando 6 — Executar E05 (`HTTP/3 Cold`) e E06 (`HTTP/3 Warm`) em sequência:**
+  ```powershell
+  docker exec client_bench curl -k --http3-only -s -w 'Req HTTP/3 TTFB: %{time_starttransfer}s\n' -o /dev/null https://172.20.0.30/1KB.bin -o /dev/null https://172.20.0.30/1KB.bin
+  ```
+  > **O que falar ao rodar:** *"Agora eu forço **HTTP/3** sobre QUIC e peço o mesmo arquivo duas vezes seguidas no mesmo comando. A primeira linha é a conexão fria, que cai para cerca de cento e onze milissegundos — economizando uma viagem inteira. E a segunda linha aproveita a sessão já aberta, caindo para cerca de sessenta e um milissegundos — só uma ida e volta, sem espera de handshake."*
 
-  # Limpando as interfaces tc netem
+  **Comando 7 — Limpar as regras de rede ao final da demonstração:**
+  ```powershell
   python scripts/setup_netem.py clean
   ```
-  > *"Olhem que resultado preciso no terminal:  
-  > No **E04 (HTTP/2)**, o TTFB deu cerca de **0.163s (~163 ms)**, correspondente a 3 RTTs de 50 ms mais o processamento.  
-  > Na primeira requisição **HTTP/3 Cold (E05)**, o TTFB caiu para **0.112s (~112 ms)** — economizando exatos 50 ms (1 RTT) graças ao handshake integrado do QUIC.  
-  > E na segunda requisição sequencial **HTTP/3 Warm/Resumption (E06)**, o TTFB caiu para **0.061s (~61 ms)** — apenas 1 RTT, eliminando totalmente a espera do handshake!  
-  > E aqui em [data/raw/results.csv](../../data/raw/results.csv) e [data/raw/results.json](../../data/raw/results.json) estão todas as 30 amostras oficiais coletadas."*
+  > **O que falar ao rodar:** *"Por fim, esse comando limpa todas as regras de atraso dos contêineres e devolve a rede ao normal. E aqui em [results.csv](../../data/raw/results.csv) ficam salvos todos os resultados brutos das trinta medições oficiais."*
 
 ---
 
@@ -142,18 +162,18 @@ Clear-Host
 * **Clique para abrir na tela:** 📊 [fig1_bloco_a_vazao_cc.png](../../data/plots/fig1_bloco_a_vazao_cc.png) · [fig2_bloco_b_ttfb_handshake.png](../../data/plots/fig2_bloco_b_ttfb_handshake.png) · [sbc-template.pdf](../../relatorio/sbc-template.pdf) *(Páginas 4 e 5)*.
 
 * **Fala — Marcos Willian (12:30 - 14:15):**
-  > *(Ação: Abrir o **Gráfico 1** [fig1_bloco_a_vazao_cc.png](../../data/plots/fig1_bloco_a_vazao_cc.png) e a Tabela 1 na página 4 do PDF).*  
-  > *"Passando para os gráficos e para a Tabela Resumo do relatório, vemos aqui no **Gráfico 1 (Bloco A)** a vazão média em Mbps com as **barras de erro representando o desvio padrão ($s$)** das 5 repetições:  
-  > No painel (a), o teste **E01 (TCP CUBIC na LAN de 1 ms e 0% de perda)** atingiu **21945,80 ± 2486,81 Mbps** (~21,95 Gbps na bridge virtual), estabelecendo o nosso baseline de capacidade máxima.  
-  > Já no painel (b), que destaca o cenário WAN degradado (50 ms de RTT e 2% de perda), vemos o contraste direto entre o **E02 (TCP CUBIC)**, que colapsou para **2,63 ± 0,56 Mbps**, e o **E03 (TCP BBR)**, que alcançou **303,13 ± 18,87 Mbps** — um ganho de **115,3 vezes** na vazão média!  
-  > Além disso, na Tabela 1 do relatório, explicamos o **Total de Retransmissões**: o CUBIC teve apenas **390 retransmissões totais** porque ficou paralisado transmitindo apenas ~24,7 MB nas 5 rodadas; já o BBR registrou **39095 retransmissões** (`7819,0 ± 527,2` por fluxo) justamente porque transferiu cerca de **2,84 GB** sob um canal que descarta fisicamente 2% dos pacotes, retransmitindo os segmentos perdidos sem deixar o enlace ocioso."*
+  > *(Ação: Abrir o **Gráfico 1** [fig1_bloco_a_vazao_cc.png](../../data/plots/fig1_bloco_a_vazao_cc.png) e a Tabela 1 na página 4 do PDF — os números exatos estão visíveis na tela).*  
+  > *"Olhando agora os resultados consolidados das cinco repetições no **Gráfico 1**, com as barras de erro mostrando o desvio-padrão:  
+  > No painel da esquerda, o CUBIC na rede local sem perda bateu quase **vinte e dois gigabits por segundo** na rede virtual do Docker — esse foi o nosso teto de referência.  
+  > Quando colocamos os cinquenta milissegundos de atraso e dois por cento de perda — aqui no destaque da direita — o **CUBIC** desabou para **pouco mais de dois megabits e meio**, enquanto o **BBR** manteve **mais de trezentos megabits por segundo**, um ganho de mais de **cento e quinze vezes**.  
+  > E aqui na Tabela 1 dá para entender um ponto curioso sobre as retransmissões: o CUBIC teve menos de quatrocentas retransmissões no total, não porque foi bem, mas porque ficou travado e mal conseguiu enviar dados. Já o BBR passou de trinta e nove mil retransmissões justamente porque transferiu quase três gigabytes numa rede que descarta dois por cento de tudo que passa, repondo os pacotes perdidos sem deixar o canal parado."*
 
 * **Fala — João Marcos (14:15 - 16:00):**
-  > *(Ação: Abrir o **Gráfico 2** [fig2_bloco_b_ttfb_handshake.png](../../data/plots/fig2_bloco_b_ttfb_handshake.png)).*  
-  > *"E aqui no **Gráfico 2 (Bloco B)** — também com as barras de erro de desvio padrão amostral —, temos a comparação do TTFB médio para o objeto de 1 KB na WAN de 50 ms sem perda:  
-  > No **E04 (HTTPS / HTTP/2 sobre TCP+TLS 1.3)**, o TTFB médio foi de **163,57 ± 2,73 ms** (3 RTTs = 150 ms de propagação + 13,57 ms de processamento).  
-  > No **E05 (HTTP/3 Cold 1-RTT)**, o TTFB médio caiu para **112,36 ± 0,99 ms** (2 RTTs = 100 ms de propagação + 12,36 ms de processamento), uma redução de **51,21 ms (~1 RTT)**.  
-  > E no **E06 (HTTP/3 Warm / Session Resumption 0-RTT)**, o TTFB médio caiu para **61,46 ± 0,95 ms** (1 RTT = 50 ms de propagação + 11,46 ms de processamento), reduzindo mais **50,90 ms (~1 RTT)** e totalizando **102,11 ms (~2 RTTs ou 62,4%)** de economia em relação ao HTTP/2."*
+  > *(Ação: Abrir o **Gráfico 2** [fig2_bloco_b_ttfb_handshake.png](../../data/plots/fig2_bloco_b_ttfb_handshake.png) — apontar para as barras e para as linhas tracejadas de 150, 100 e 50 ms).*  
+  > *"No **Gráfico 2**, também com barras de erro de desvio-padrão, fica bem visual a escadinha de cinquenta em cinquenta milissegundos na rede sem perda.  
+  > O **HTTP/2** ficou na faixa de **cento e sessenta e três milissegundos**, bem próximo da linha teórica de três idas e voltas, mais o tempo de processamento.  
+  > O **HTTP/3** na primeira conexão caiu para cerca de **cento e doze milissegundos**, próximo da linha de duas idas e voltas — uma economia de cerca de cinquenta e um milissegundos.  
+  > E quando reaproveita a sessão, no modo **Warm**, o tempo cai para cerca de **sessenta e um milissegundos**, encostado na linha de uma única ida e volta. No fim das contas, isso representa mais de cem milissegundos a menos — uma redução de mais de sessenta por cento em relação ao HTTP/2."*
 
 ---
 
@@ -162,8 +182,8 @@ Clear-Host
 
 * **Fala — Marcos Willian & João Marcos (16:00 - 18:00):**
   > *(Ação: Mostrar as páginas 5, 6 e 1 do [sbc-template.pdf](../../relatorio/sbc-template.pdf)).*  
-  > **Marcos Willian:** *"Concluindo a apresentação, todos esses resultados estão rigorosamente fundamentados no nosso relatório técnico de **6 páginas** no formato oficial da **SBRC**, articulando a **Seção 6.5.11 (TCP CUBIC)**, a **Seção 6.6.2 (BBR)** e a **Seção 6.6.1 (QUIC)** da 6ª edição de Redes de Computadores do Tanenbaum."*  
-  > **João Marcos:** *"Na primeira página do PDF está inserido o link deste vídeo no YouTube, e todo o repositório de código, scripts de automação e dados brutos está empacotado no arquivo `.zip` padronizado para submissão no SIGAA. Muito obrigado pela atenção, professor, e até mais!"*
+  > **Marcos Willian:** *"Para fechar, toda essa análise prática está amarrada com a teoria no nosso relatório de **seis páginas** no formato da **SBRC**, conectando os resultados diretamente às **Seções 6.5.11, 6.6.1 e 6.6.2** da sexta edição do Tanenbaum."*  
+  > **João Marcos:** *"Na primeira página do PDF deixamos o link deste vídeo no YouTube, e o pacote enviado no SIGAA reúne todos os scripts, dados brutos, gráficos e o relatório final. Muito obrigado pela atenção, professor, e até mais!"*
 
 ---
 
