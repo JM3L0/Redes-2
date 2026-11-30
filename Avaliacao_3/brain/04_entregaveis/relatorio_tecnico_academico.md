@@ -14,14 +14,14 @@ Este documento especifica todos os requisitos formais, estruturais e teóricos d
 1. **Formato Obrigatório:** Artigo científico no padrão da **SBRC / SBC** (`sbc.sty`, compilado em **PDF**).
 2. **Limite Estrito de Extensão:** **Mínimo de 4 páginas e máximo de 6 páginas** (Seção 5, item 2 do edital: *"Relatório Técnico Conciso (PDF — mínimo 4, máximo 6 páginas)"*).
 3. **Link do Vídeo na 1ª Página (Critério Eliminatório — Nota 0,0 se ausente):**
-   O link público/não-listado do vídeo no YouTube (**15 a 25 minutos**, valendo 30 pontos) deve constar de forma destacada logo no bloco de endereço/identificação da **primeira página** (linha 50 de `relatorio/sbc-template.tex`, atualmente marcada com `[ESPECIFICAR: inserir URL real do vídeo no YouTube]`):
+   O link público/não-listado do vídeo no YouTube (**15 a 25 minutos**, valendo 30 pontos) consta de forma destacada e clicável na **linha 50** de `relatorio/sbc-template.tex`:
    ```latex
    \author{João Marcos Sousa Rufino Leal\inst{1} \and Marcos Willian de Sousa e Silva\inst{1}}
 
    \address{Departamento de Computação -- Universidade Federal do Piauí (UFPI) -- CSHNB -- Picos -- PI\\
      \texttt{jsousarufinoleal@ufpi.edu.br}, \texttt{marcos.sousa@ufpi.edu.br}
      \par\vspace{0.1cm}
-     Vídeo explicativo no YouTube (15--25 min): \url{https://youtu.be/LINK_DO_VIDEO_N3}
+     Vídeo explicativo no YouTube: \url{https://youtu.be/eBLRqQptciE}
    }
    ```
 
@@ -67,7 +67,7 @@ Para cumprir rigorosamente a faixa de **4 a 6 páginas** no template SBRC sem co
 
 - [x] Formato oficial de artigo da **SBRC / SBC** compilado em PDF (`relatorio/sbc-template.pdf`).
 - [x] Número total de páginas entre **4 e 6 páginas** (atualmente **6 páginas**).
-- [ ] **Link do vídeo no YouTube (15 a 25 min)** substituindo `[ESPECIFICAR: inserir URL real do vídeo no YouTube]` na **linha 50** de `relatorio/sbc-template.tex` e recompilação final do PDF (mantendo 6 páginas).
+- [x] **Link do vídeo no YouTube (15 a 25 min)** inserido na **linha 50** de `relatorio/sbc-template.tex` (`https://youtu.be/eBLRqQptciE`) e PDF recompilado (6 páginas).
 - [x] **Gráfico 1 (Bloco A)** presente e com **barras de erro (desvio-padrão)** visíveis (evita -10 pts).
 - [x] **Gráfico 2 (Bloco B)** presente e com **barras de erro (desvio-padrão)** visíveis (evita -10 pts).
 - [x] **Tabela Resumo** contendo médias, desvios-padrão e total de retransmissões (Bloco A) + médias e desvios-padrão de TTFB (Bloco B).

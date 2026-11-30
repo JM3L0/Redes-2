@@ -17,7 +17,7 @@
 | **Fase 4** | Desenvolvimento do Orquestrador de Automação (`run_n3.py`, `run_n3.sh`, `run_n3.ps1`) e Execução dos 6 Testes (E01 a E06, $N = 5$) | ✅ CONCLUÍDA |
 | **Fase 5** | Pipeline Estatístico (`process_data.py`) e Geração dos 2 Gráficos Obrigatórios com Barras de Erro (`plot_results.py`, refinado em 24/11/2026) | ✅ CONCLUÍDA |
 | **Fase 6** | Redação e Revisão do Relatório Técnico Conciso no Formato SBRC (`sbc-template.pdf` — 6 páginas, revisado em 24/11/2026) com Fundamentação Tanenbaum 6ª Ed. | ✅ CONCLUÍDA |
-| **Fase 7** | Roteiro do Vídeo (15 a 25 minutos) e Preparação do Pacote `.zip` (`TP3_Redes2_...zip`) | ⏳ AGUARDANDO VÍDEO E REGERAÇÃO DO `.zip` |
+| **Fase 7** | Vídeo gravado e publicado no YouTube (`https://youtu.be/eBLRqQptciE`), link inserido na 1ª página do PDF e pacote `.zip` final (`TP3_Redes2_...zip`) regerado | ✅ CONCLUÍDA |
 
 ---
 
@@ -28,6 +28,6 @@
 - [x] Três cenários `tc netem` (Cenário 1 LAN 1ms/0%, Cenário 2 WAN 50ms/2%, Cenário 3 WAN 50ms/0%) e limpeza (`tc qdisc del dev eth0 root`) validados.
 - [x] Execução completa de $N = 5$ repetições independentes para os 6 testes essenciais (`E01` a `E06`), exportando `data/raw/results.csv` e `data/raw/results.json`.
 - [x] **Gráfico 1 (Bloco A)** (`data/plots/fig1_bloco_a_vazao_cc.png`) e **Gráfico 2 (Bloco B)** (`data/plots/fig2_bloco_b_ttfb_handshake.png`) gerados a 300 DPI com **barras de erro representando o desvio padrão**, legendas curtas e fontes ampliadas (atualizado em 24/11/2026).
-- [x] **Relatório Técnico Conciso** (`relatorio/sbc-template.pdf`) revisado e compilado no formato oficial da **SBRC** com **6 páginas exatas** (dentro da faixa obrigatória de 4 a 6 páginas), contendo a Tabela Resumo, os 2 gráficos (`1.0\textwidth` e `0.94\textwidth`) com barras de erro e a discussão teórica fundamentada em **Tanenbaum 6ª Edição (Seções 6.5.11, 6.6.1 e 6.6.2)**.
-- [ ] Gravar o vídeo (15–25 min), subir no YouTube, substituir `[ESPECIFICAR: inserir URL real do vídeo no YouTube]` na **linha 50** de `relatorio/sbc-template.tex` e recompilar `relatorio/sbc-template.pdf` (garantindo que continue com até 6 páginas).
-- [ ] Regerar `TP3_Redes2_JoaoMarcosSousaRufinoLeal_MarcosWilliandeSousaeSilva.zip` após inserir o link do vídeo e recompilar o PDF final (o `.zip` atual no diretório é anterior às revisões de 24/11/2026).
+- [x] **Relatório Técnico Conciso** (`relatorio/sbc-template.pdf`) revisado e compilado no formato oficial da **SBRC** com **6 páginas exatas** (dentro da faixa obrigatória de 4 a 6 páginas), contendo a Tabela Resumo, os 2 gráficos (`1.0\textwidth` e `0.94\textwidth`) com barras de erro, o link clicável do vídeo na 1ª página e a discussão teórica fundamentada em **Tanenbaum 6ª Edição (Seções 6.5.11, 6.6.1 e 6.6.2)**.
+- [x] Vídeo publicado no YouTube (`https://youtu.be/eBLRqQptciE`), inserido na **linha 50** de `relatorio/sbc-template.tex` e `relatorio/sbc-template.pdf` recompilado (6 páginas).
+- [x] Pacote final `TP3_Redes2_JoaoMarcosSousaRufinoLeal_MarcosWilliandeSousaeSilva.zip` regerado com o código-fonte, gráficos atualizados e PDF final com o link do vídeo.
